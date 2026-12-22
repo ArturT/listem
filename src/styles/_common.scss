@@ -85,6 +85,12 @@ md-dialog-actions {
   }
 }
 
+// Material drops this margin when the label is still empty on the first check,
+// which is the case for item names rendered by le-highlight
+.le-list-item .mat-checkbox-inner-container-no-side-margin {
+  margin-right: 8px;
+}
+
 .le-loading-content {
   position: fixed;
   top: 50%;
