@@ -120,8 +120,28 @@
 
     <script>
       if ('serviceWorker' in navigator) {
+        // A new version took over the page which still runs the previous one.
+        // There is no controller on the first visit, so nothing to reload then.
+        if (navigator.serviceWorker.controller) {
+          var isReloading = false;
+          navigator.serviceWorker.addEventListener('controllerchange', function() {
+            if (!isReloading) {
+              isReloading = true;
+              location.reload();
+            }
+          });
+        }
+
         window.addEventListener('load', function() {
-          navigator.serviceWorker.register('/listem/service-worker.js');
+          navigator.serviceWorker.register('/listem/service-worker.js').then(function(registration) {
+            // Look for a new version when user comes back to an already opened app,
+            // unless a dialog is open, because the update reloads the page
+            document.addEventListener('visibilitychange', function() {
+              if (!document.hidden && !document.querySelector('md-dialog-container')) {
+                registration.update();
+              }
+            });
+          });
         });
       }
     </script>
