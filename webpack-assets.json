@@ -3,34 +3,34 @@
     "js": "/listem/vendor.aef15bd3d18df4218514.bundle.js"
   },
   "main": {
-    "js": "/listem/main.a6305f393423bb1d1dcd.bundle.js",
+    "js": "/listem/main.0f9c4f3b34900ed85338.bundle.js",
     "css": "/listem/main.1311acd532d39828c5c2fdc47a0bb52d.css"
   },
   "polyfills": {
-    "js": "/listem/polyfills.d151bdb850a541d3cd98.bundle.js"
+    "js": "/listem/polyfills.dcc90d80a1b2ab1ff164.bundle.js"
   },
   "": {
-    "js": "/listem/service-worker.js",
+    "htaccess": "/listem/.htaccess",
     "txt": [
       "/listem/robots.txt",
       "/listem/humans.txt"
     ],
-    "htaccess": "/listem/.htaccess",
-    "png": [
-      "/listem/assets/icon/android-chrome-512x512.png",
-      "/listem/assets/icon/apple-touch-icon.png",
-      "/listem/assets/icon/favicon-16x16.png",
-      "/listem/assets/icon/android-chrome-192x192.png",
-      "/listem/assets/icon/favicon-32x32.png",
-      "/listem/assets/icon/mstile-144x144.png",
-      "/listem/assets/icon/mstile-150x150.png",
-      "/listem/assets/icon/mstile-70x70.png",
-      "/listem/assets/icon/mstile-310x310.png",
-      "/listem/assets/icon/mstile-310x150.png"
-    ],
+    "js": "/listem/service-worker.js",
     "html": [
       "/listem/404.html",
       "/listem/index.html"
+    ],
+    "png": [
+      "/listem/assets/icon/android-chrome-192x192.png",
+      "/listem/assets/icon/android-chrome-512x512.png",
+      "/listem/assets/icon/favicon-16x16.png",
+      "/listem/assets/icon/favicon-32x32.png",
+      "/listem/assets/icon/apple-touch-icon.png",
+      "/listem/assets/icon/mstile-150x150.png",
+      "/listem/assets/icon/mstile-144x144.png",
+      "/listem/assets/icon/mstile-70x70.png",
+      "/listem/assets/icon/mstile-310x150.png",
+      "/listem/assets/icon/mstile-310x310.png"
     ],
     "xml": "/listem/assets/icon/browserconfig.xml",
     "ico": "/listem/assets/icon/favicon.ico",
