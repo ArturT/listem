@@ -24,7 +24,7 @@
     <h1>{{ (list | async)?.name }}</h1>
 
     <md-input-container class="le-search">
-      <input mdInput #searchInput type="search" autocomplete="off" placeholder="Search items" (input)="searchItems(searchInput.value)">
+      <input mdInput #searchInput type="search" autocomplete="off" placeholder="Search items" (input)="searchItems(searchInput.value)" (focus)="clearSearch(searchInput)">
     </md-input-container>
 
     <p class="le-search-no-results" *ngIf="!filteredListItems.length">No items found</p>

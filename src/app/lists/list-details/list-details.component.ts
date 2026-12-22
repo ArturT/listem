@@ -43,6 +43,11 @@ export class ListDetailsComponent implements OnInit {
     this.filterListItems();
   }
 
+  public clearSearch(searchInput: HTMLInputElement) {
+    searchInput.value = '';
+    this.searchItems('');
+  }
+
   public openAddListItemDialog() {
     this.mdDialog.open(AddListItemDialogComponent, {
       data: { listId: this.listId }
