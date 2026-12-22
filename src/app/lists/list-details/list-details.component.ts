@@ -21,6 +21,8 @@ export class ListDetailsComponent implements OnInit {
   public list = this.listDetailsService.getList(this.listId);
   public loadingListItems = true;
   public listItems = [];
+  public filteredListItems = [];
+  public searchPhrase = '';
 
   constructor(
     private listDetailsService: ListDetailsService,
@@ -31,8 +33,14 @@ export class ListDetailsComponent implements OnInit {
   public ngOnInit() {
     this.listDetailsService.getListItems(this.listId).subscribe((listItems) => {
       this.listItems = listItems;
+      this.filterListItems();
       this.loadingListItems = false;
     });
+  }
+
+  public searchItems(phrase: string) {
+    this.searchPhrase = phrase.trim();
+    this.filterListItems();
   }
 
   public openAddListItemDialog() {
@@ -80,5 +88,13 @@ export class ListDetailsComponent implements OnInit {
         this.listDetailsService.toggleItem(this.listId, itemId, false);
       }
     }, animationDuration);
+  }
+
+  private filterListItems() {
+    const phrase = this.searchPhrase.toLowerCase();
+
+    this.filteredListItems = this.listItems.filter((item) => {
+      return (item.name || '').toLowerCase().indexOf(phrase) !== -1;
+    });
   }
 }

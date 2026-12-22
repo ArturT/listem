@@ -1,0 +1,1 @@
+<ng-container *ngFor="let fragment of fragments; let isMatch = odd"><strong *ngIf="isMatch">{{ fragment }}</strong><ng-container *ngIf="!isMatch">{{ fragment }}</ng-container></ng-container>

@@ -20,6 +20,7 @@ Progressive Web App with realtime database.
 * Items
   * add item to list
   * rename item
+  * search items by name
   * tick and untick item
   * remove item permanently
 

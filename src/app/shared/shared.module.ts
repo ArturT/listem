@@ -20,6 +20,7 @@ import 'hammerjs';
 
 import { NavComponent } from './component/nav/nav.component';
 import { HeaderComponent } from './component/header/header.component';
+import { HighlightComponent } from './component/highlight/highlight.component';
 
 @NgModule({
   imports: [
@@ -41,7 +42,8 @@ import { HeaderComponent } from './component/header/header.component';
   ],
   declarations: [
     NavComponent,
-    HeaderComponent
+    HeaderComponent,
+    HighlightComponent
   ],
   exports: [
     CommonModule,
@@ -60,7 +62,8 @@ import { HeaderComponent } from './component/header/header.component';
     MdButtonModule,
     MdSnackBarModule,
     NavComponent,
-    HeaderComponent
+    HeaderComponent,
+    HighlightComponent
   ]
 })
 export class SharedModule { }
