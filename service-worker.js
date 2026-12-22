@@ -1,4 +1,4 @@
-var CACHE_NAME = 'listem-v3';
+var CACHE_NAME = 'listem-v4';
 
 self.addEventListener('install', function(event) {
   event.waitUntil(

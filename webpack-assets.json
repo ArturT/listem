@@ -1,12 +1,40 @@
 {
   "vendor": {
-    "js": "/listem/vendor.fb0f217dbdf54094f23e.bundle.js"
+    "js": "/listem/vendor.aef15bd3d18df4218514.bundle.js"
   },
   "main": {
-    "js": "/listem/main.9bb8e51e45e09a9f902c.bundle.js",
-    "css": "/listem/main.defa051387b09e14947ef3963a558c6e.css"
+    "js": "/listem/main.0adf004da5c1012dc784.bundle.js",
+    "css": "/listem/main.1311acd532d39828c5c2fdc47a0bb52d.css"
   },
   "polyfills": {
-    "js": "/listem/polyfills.6e718dceb3cc6a036bbf.bundle.js"
+    "js": "/listem/polyfills.958264ce562aaa54252f.bundle.js"
+  },
+  "": {
+    "html": [
+      "/listem/404.html",
+      "/listem/index.html"
+    ],
+    "htaccess": "/listem/.htaccess",
+    "js": "/listem/service-worker.js",
+    "txt": [
+      "/listem/robots.txt",
+      "/listem/humans.txt"
+    ],
+    "xml": "/listem/assets/icon/browserconfig.xml",
+    "png": [
+      "/listem/assets/icon/favicon-16x16.png",
+      "/listem/assets/icon/apple-touch-icon.png",
+      "/listem/assets/icon/mstile-150x150.png",
+      "/listem/assets/icon/favicon-32x32.png",
+      "/listem/assets/icon/android-chrome-192x192.png",
+      "/listem/assets/icon/mstile-144x144.png",
+      "/listem/assets/icon/mstile-310x150.png",
+      "/listem/assets/icon/android-chrome-512x512.png",
+      "/listem/assets/icon/mstile-70x70.png",
+      "/listem/assets/icon/mstile-310x310.png"
+    ],
+    "ico": "/listem/assets/icon/favicon.ico",
+    "json": "/listem/assets/icon/manifest.json",
+    "svg": "/listem/assets/icon/safari-pinned-tab.svg"
   }
 }
