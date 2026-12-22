@@ -48,6 +48,12 @@ export class ListDetailsComponent implements OnInit {
     this.searchItems('');
   }
 
+  public closeSearch(searchInput: HTMLInputElement) {
+    this.clearSearch(searchInput);
+    // Hides the on-screen keyboard
+    searchInput.blur();
+  }
+
   public openAddListItemDialog() {
     this.mdDialog.open(AddListItemDialogComponent, {
       data: { listId: this.listId }

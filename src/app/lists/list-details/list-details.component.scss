@@ -1,5 +1,26 @@
 .le-search {
-  width: 100%;
+  position: relative;
+
+  &__field {
+    width: 100%;
+  }
+
+  &__input {
+    box-sizing: border-box;
+    padding-right: 44px;
+
+    // Hide the native clear button, it would open the keyboard on mobile
+    &::-webkit-search-cancel-button {
+      display: none;
+    }
+  }
+
+  &__clear-button {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    color: #757575;
+  }
 }
 
 .le-search-no-results {

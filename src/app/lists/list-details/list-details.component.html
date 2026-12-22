@@ -23,9 +23,16 @@
   <div *ngSwitchDefault>
     <h1>{{ (list | async)?.name }}</h1>
 
-    <md-input-container class="le-search">
-      <input mdInput #searchInput type="search" autocomplete="off" placeholder="Search items" (input)="searchItems(searchInput.value)" (focus)="clearSearch(searchInput)">
-    </md-input-container>
+    <div class="le-search">
+      <md-input-container class="le-search__field">
+        <input mdInput #searchInput class="le-search__input" type="search" autocomplete="off" placeholder="Search items" (input)="searchItems(searchInput.value)" (focus)="clearSearch(searchInput)">
+      </md-input-container>
+
+      <!-- Kept outside of md-input-container, which focuses the input on every click -->
+      <button md-icon-button *ngIf="searchInput.value" type="button" aria-label="Clear search" class="le-search__clear-button" (click)="closeSearch(searchInput)">
+        <md-icon>close</md-icon>
+      </button>
+    </div>
 
     <p class="le-search-no-results" *ngIf="!filteredListItems.length">No items found</p>
 
