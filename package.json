@@ -75,7 +75,7 @@
     "@angular/core": "~4.0.3",
     "@angular/forms": "~4.0.3",
     "@angular/http": "~4.0.3",
-    "@angular/material": "^2.0.0-beta.5",
+    "@angular/material": "2.0.0-beta.5",
     "@angular/platform-browser": "~4.0.3",
     "@angular/platform-browser-dynamic": "~4.0.3",
     "@angular/platform-server": "~4.0.3",
@@ -99,7 +99,7 @@
     "@angular/compiler-cli": "~4.0.3",
     "@types/hammerjs": "^2.0.34",
     "@types/jasmine": "2.5.45",
-    "@types/node": "^7.0.13",
+    "@types/node": "7.0.13",
     "@types/source-map": "^0.5.0",
     "@types/uglify-js": "^2.6.28",
     "@types/webpack": "^2.2.15",
@@ -131,7 +131,7 @@
     "karma-webpack": "~2.0.3",
     "ng-router-loader": "^2.1.0",
     "ngc-webpack": "~2.0.0",
-    "node-sass": "^4.5.2",
+    "node-sass": "npm:sass@~1.32.13",
     "npm-run-all": "^4.0.2",
     "optimize-js-plugin": "0.0.4",
     "parse5": "^3.0.2",
@@ -165,7 +165,7 @@
     "url": "https://github.com/angularclass/angular2-webpack-starter/issues"
   },
   "engines": {
-    "node": ">= 4.2.1",
+    "node": ">=22 <23",
     "npm": ">= 3"
   }
 }
