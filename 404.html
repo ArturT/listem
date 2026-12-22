@@ -10,7 +10,8 @@
       sessionStorage.redirect = location.href;
     </script>
 
-    <meta http-equiv="refresh" content="0;URL='/listem'">
+    <!-- Trailing slash is required, without it the service worker is bypassed and a stale page may be shown -->
+    <meta http-equiv="refresh" content="0;URL='/listem/'">
   </head>
 
   <body>

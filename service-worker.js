@@ -1,4 +1,4 @@
-var CACHE_NAME = 'listem-v7';
+var CACHE_NAME = 'listem-v8';
 
 self.addEventListener('install', function(event) {
   // Do not wait until all tabs with the previous version are closed
@@ -6,7 +6,8 @@ self.addEventListener('install', function(event) {
 
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
-      return cache.add(self.registration.scope);
+      // Skip HTTP cache, GitHub Pages lets browsers reuse a page for 10 minutes
+      return cache.add(new Request(self.registration.scope, { cache: 'reload' }));
     })
   );
 });
@@ -29,8 +30,8 @@ self.addEventListener('activate', function(event) {
   );
 });
 
-function fetchAndCache(request) {
-  return fetch(request).then(function(response) {
+function fetchAndCache(request, options) {
+  return fetch(request, options).then(function(response) {
     // Check if we received a valid response
     if (!response || response.status !== 200 || response.type !== 'basic') {
       return response;
@@ -58,10 +59,11 @@ self.addEventListener('fetch', function(event) {
   }
 
   // Pages: network first, so that a new version is visible right after deploy.
-  // Cache is used only when offline.
+  // Cache is used only when offline. "no-cache" makes the browser ask the server
+  // if its own copy of the page is still up to date.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetchAndCache(request).catch(function() {
+      fetchAndCache(request, { cache: 'no-cache' }).catch(function() {
         return caches.match(self.registration.scope);
       })
     );
