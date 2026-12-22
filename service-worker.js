@@ -1,12 +1,12 @@
-var CACHE_NAME = 'listem-v6';
+var CACHE_NAME = 'listem-v7';
 
 self.addEventListener('install', function(event) {
+  // Do not wait until all tabs with the previous version are closed
+  self.skipWaiting();
+
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll([
-        'https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,400italic',
-        'https://fonts.googleapis.com/icon?family=Material+Icons'
-      ]);
+      return cache.add(self.registration.scope);
     })
   );
 });
@@ -23,46 +23,55 @@ self.addEventListener('activate', function(event) {
           }
         })
       );
+    }).then(function() {
+      return self.clients.claim();
     })
   );
 });
 
+function fetchAndCache(request) {
+  return fetch(request).then(function(response) {
+    // Check if we received a valid response
+    if (!response || response.status !== 200 || response.type !== 'basic') {
+      return response;
+    }
+
+    // IMPORTANT: Clone the response. A response is a stream and because we want
+    // the browser to consume the response as well as the cache consuming the
+    // response, we need to clone it so we have two streams.
+    var responseToCache = response.clone();
+
+    caches.open(CACHE_NAME).then(function(cache) {
+      cache.put(request, responseToCache);
+    });
+
+    return response;
+  });
+}
+
 self.addEventListener('fetch', function(event) {
-  event.respondWith(
-    caches.match(event.request)
-      .then(function(response) {
-        // Cache hit - return response
-        if (response) {
-          return response;
-        }
+  var request = event.request;
 
-        // IMPORTANT: Clone the request. A request is a stream and
-        // can only be consumed once. Since we are consuming this
-        // once by cache and once by the browser for fetch, we need
-        // to clone the response.
-        var fetchRequest = event.request.clone();
+  // Leave other origins (Firebase, Google Fonts) to the browser
+  if (request.method !== 'GET' || request.url.indexOf(self.location.origin) !== 0) {
+    return;
+  }
 
-        return fetch(fetchRequest).then(
-          function(response) {
-            // Check if we received a valid response
-            if(!response || response.status !== 200 || response.type !== 'basic') {
-              return response;
-            }
-
-            // IMPORTANT: Clone the response. A response is a stream
-            // and because we want the browser to consume the response
-            // as well as the cache consuming the response, we need
-            // to clone it so we have two streams.
-            var responseToCache = response.clone();
-
-            caches.open(CACHE_NAME)
-              .then(function(cache) {
-                cache.put(event.request, responseToCache);
-              });
-
-            return response;
-          }
-        );
+  // Pages: network first, so that a new version is visible right after deploy.
+  // Cache is used only when offline.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetchAndCache(request).catch(function() {
+        return caches.match(self.registration.scope);
       })
+    );
+    return;
+  }
+
+  // Other files: cache first, their names change together with their content
+  event.respondWith(
+    caches.match(request).then(function(response) {
+      return response || fetchAndCache(request);
+    })
   );
 });
