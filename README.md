@@ -4,7 +4,7 @@ Tame your work, shopping list and whatnot you need to do with Listem task manage
 
 ## Demo
 
-[You can see it in action right here.](https://rafaltrzop.github.io/listem/)
+[You can see it in action right here.](https://arturt.github.io/listem/)
 
 ## Features
 
