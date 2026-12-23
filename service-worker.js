@@ -1,4 +1,4 @@
-var CACHE_NAME = 'listem-v8';
+var CACHE_NAME = 'listem-v9';
 
 self.addEventListener('install', function(event) {
   // Do not wait until all tabs with the previous version are closed
