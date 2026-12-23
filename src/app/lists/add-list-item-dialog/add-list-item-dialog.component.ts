@@ -14,7 +14,10 @@ export class AddListItemDialogComponent implements OnInit {
 
   constructor(
     private mdDialogRef: MdDialogRef<AddListItemDialogComponent>,
-    @Inject(MD_DIALOG_DATA) private data: { listId: string },
+    @Inject(MD_DIALOG_DATA) private data: {
+      listId: string,
+      itemExists: (name: string) => boolean
+    },
     private listDetailsService: ListDetailsService
   ) { }
 
@@ -23,6 +26,13 @@ export class AddListItemDialogComponent implements OnInit {
   }
 
   public addListItem() {
+    // Checked on submit, so that typing "Milkshake" does not show an error at "Milk".
+    // The error is cleared as soon as the name changes.
+    if (this.data.itemExists(this.addListItemForm.value.name)) {
+      this.addListItemForm.get('name').setErrors({ itemExists: true });
+      return;
+    }
+
     this.listDetailsService.addListItem(
       this.data.listId,
       this.addListItemForm.value.name,

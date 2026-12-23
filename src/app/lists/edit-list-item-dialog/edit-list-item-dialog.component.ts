@@ -20,7 +20,8 @@ export class EditListItemDialogComponent implements OnInit {
       listId: string,
       itemId: string,
       itemName: string,
-      itemDescription: string
+      itemDescription: string,
+      itemExists: (name: string) => boolean
     },
     private listDetailsService: ListDetailsService
   ) { }
@@ -30,10 +31,19 @@ export class EditListItemDialogComponent implements OnInit {
   }
 
   public editListItem() {
+    const name = this.editListItemForm.value.name;
+
+    // An unchanged name is always fine, so that the description of an item
+    // that already has a duplicate on the list can still be edited.
+    if (name !== this.currentListItemName && this.data.itemExists(name)) {
+      this.editListItemForm.get('name').setErrors({ itemExists: true });
+      return;
+    }
+
     this.listDetailsService.editListItem(
       this.data.listId,
       this.data.itemId,
-      this.editListItemForm.value.name,
+      name,
       this.editListItemForm.value.description
     );
     this.mdDialogRef.close();

@@ -62,7 +62,10 @@ export class ListDetailsComponent implements OnInit {
 
   public openAddListItemDialog() {
     this.mdDialog.open(AddListItemDialogComponent, {
-      data: { listId: this.listId }
+      data: {
+        listId: this.listId,
+        itemExists: (name: string) => this.itemExists(name)
+      }
     });
   }
 
@@ -72,7 +75,8 @@ export class ListDetailsComponent implements OnInit {
         listId: this.listId,
         itemId,
         itemName,
-        itemDescription
+        itemDescription,
+        itemExists: (name: string) => this.itemExists(name, itemId)
       }
     });
   }
@@ -105,6 +109,14 @@ export class ListDetailsComponent implements OnInit {
         this.listDetailsService.toggleItem(this.listId, itemId, false);
       }
     }, animationDuration);
+  }
+
+  private itemExists(name: string, ignoredItemId?: string) {
+    const normalize = (value: string) => (value || '').trim().toLowerCase();
+
+    return this.listItems.some((item) => {
+      return item.$key !== ignoredItemId && normalize(item.name) === normalize(name);
+    });
   }
 
   private filterListItems() {
