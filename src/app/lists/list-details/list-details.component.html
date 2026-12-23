@@ -35,14 +35,14 @@
       </button>
     </div>
 
-    <p class="le-search-no-results" *ngIf="!filteredListItems.length">No items found</p>
+    <p class="le-search-no-results" *ngIf="!uncheckedItems.length && !checkedItems.length">No items found</p>
 
-    <md-card class="le-list-items-card" *ngIf="filteredListItems.length">
-      <md-list>
-        <ng-template ngFor let-item [ngForOf]="filteredListItems">
-          <div *ngIf="!item.checked">
+    <md-card class="le-list-items-card" *ngIf="uncheckedItems.length || checkedItems.length">
+      <md-list [class.le-list-items--taps-blocked]="tapsBlocked">
+        <ng-template ngFor let-item [ngForOf]="uncheckedItems">
+          <div>
             <md-list-item class="le-list-item">
-              <md-checkbox disableRipple [checked]="item.checked" (change)="checkItem($event, item.$key)"><le-highlight [text]="item.name" [phrase]="searchPhrase"></le-highlight></md-checkbox>
+              <md-checkbox disableRipple [checked]="item.checked" (change)="toggleItem($event, item)"><le-highlight [text]="item.name" [phrase]="searchPhrase"></le-highlight></md-checkbox>
 
               <button class="le-list-item__edit-button" (click)="openEditListItemDialog(item.$key, item.name, item.description)">
                 <md-icon class="le-list-item__edit">create</md-icon>
@@ -61,10 +61,10 @@
           </div>
         </ng-template>
 
-        <ng-template ngFor let-item [ngForOf]="filteredListItems">
-          <div *ngIf="item.checked">
+        <ng-template ngFor let-item [ngForOf]="checkedItems">
+          <div>
             <md-list-item class="le-list-item">
-              <md-checkbox disableRipple [checked]="item.checked" (change)="uncheckItem($event, item.$key)"><le-highlight [text]="item.name" [phrase]="searchPhrase"></le-highlight></md-checkbox>
+              <md-checkbox disableRipple [checked]="item.checked" (change)="toggleItem($event, item)"><le-highlight [text]="item.name" [phrase]="searchPhrase"></le-highlight></md-checkbox>
 
               <button class="le-list-item__edit-button" (click)="openEditListItemDialog(item.$key, item.name, item.description)">
                 <md-icon class="le-list-item__edit">create</md-icon>

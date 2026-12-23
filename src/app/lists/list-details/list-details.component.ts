@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { MdDialog } from '@angular/material';
+import { MdCheckboxChange, MdDialog } from '@angular/material';
+import { Subscription } from 'rxjs/Subscription';
 
 import { AddListItemDialogComponent } from '../add-list-item-dialog/add-list-item-dialog.component';
 import {
@@ -11,20 +12,32 @@ import {
 } from '../delete-list-item-dialog/delete-list-item-dialog.component';
 import { ListDetailsService } from './list-details.service';
 
+// How long the rows stay in place after the last check or uncheck
+const MOVE_DELAY = 1500;
+// How long taps on the rows are ignored after the rows have moved
+const TAP_BLOCK_DURATION = 300;
+
 @Component({
   selector: 'le-list-details',
   styleUrls: [ './list-details.component.scss' ],
   templateUrl: './list-details.component.html'
 })
-export class ListDetailsComponent implements OnInit {
+export class ListDetailsComponent implements OnInit, OnDestroy {
   public listId = this.route.snapshot.params['id'];
   public list = this.listDetailsService.getList(this.listId);
   public loadingListItems = true;
   public listItems = [];
-  public filteredListItems = [];
+  // The displayed rows. They can be older than listItems while the rows are held in place.
+  public uncheckedItems = [];
+  public checkedItems = [];
+  public tapsBlocked = false;
   public searchPhrase = '';
   public searchFocused = false;
   public canAddSearchedItem = false;
+
+  private listItemsSubscription: Subscription;
+  private moveTimer = null;
+  private tapBlockTimer = null;
 
   constructor(
     private listDetailsService: ListDetailsService,
@@ -33,15 +46,27 @@ export class ListDetailsComponent implements OnInit {
   ) { }
 
   public ngOnInit() {
-    this.listDetailsService.getListItems(this.listId).subscribe((listItems) => {
-      this.listItems = listItems;
-      this.filterListItems();
-      this.loadingListItems = false;
-    });
+    this.listItemsSubscription = this.listDetailsService.getListItems(this.listId)
+      .subscribe((listItems) => {
+        this.listItems = listItems;
+        this.loadingListItems = false;
+
+        // Otherwise the rows are updated when the timer ends
+        if (this.moveTimer === null) {
+          this.filterListItems();
+        }
+      });
+  }
+
+  public ngOnDestroy() {
+    this.listItemsSubscription.unsubscribe();
+    clearTimeout(this.moveTimer);
+    clearTimeout(this.tapBlockTimer);
   }
 
   public searchItems(phrase: string) {
     this.searchPhrase = phrase.trim();
+    this.cancelMoveTimer();
     this.filterListItems();
   }
 
@@ -67,6 +92,7 @@ export class ListDetailsComponent implements OnInit {
 
     if (this.canAddSearchedItem) {
       this.canAddSearchedItem = false;
+      this.cancelMoveTimer();
       this.listDetailsService.addListItem(this.listId, this.searchPhrase, null);
     }
   }
@@ -102,24 +128,42 @@ export class ListDetailsComponent implements OnInit {
     });
   }
 
-  public checkItem(event, itemId: string) {
-    const animationDuration = 600;
+  public toggleItem(event: MdCheckboxChange, item) {
+    // Keeps the displayed row in sync, it stays in place until the timer ends
+    item.checked = event.checked;
 
-    setTimeout(() => {
-      if (event.checked) {
-        this.listDetailsService.toggleItem(this.listId, itemId, true);
-      }
-    }, animationDuration);
+    // Started before saving, because Firebase emits the changed list right away
+    this.cancelMoveTimer();
+    this.moveTimer = setTimeout(() => this.moveItems(), MOVE_DELAY);
+
+    this.listDetailsService.toggleItem(this.listId, item.$key, event.checked);
   }
 
-  public uncheckItem(event, itemId: string) {
-    const animationDuration = 400;
+  private cancelMoveTimer() {
+    clearTimeout(this.moveTimer);
+    this.moveTimer = null;
+  }
 
-    setTimeout(() => {
-      if (!event.checked) {
-        this.listDetailsService.toggleItem(this.listId, itemId, false);
-      }
-    }, animationDuration);
+  private moveItems() {
+    const previousOrder = this.displayedOrder();
+
+    this.moveTimer = null;
+    this.filterListItems();
+
+    if (this.displayedOrder() !== previousOrder) {
+      this.blockTaps();
+    }
+  }
+
+  // Prevents a tap aimed at the previous position of a row from hitting another item
+  private blockTaps() {
+    this.tapsBlocked = true;
+    clearTimeout(this.tapBlockTimer);
+    this.tapBlockTimer = setTimeout(() => this.tapsBlocked = false, TAP_BLOCK_DURATION);
+  }
+
+  private displayedOrder() {
+    return this.uncheckedItems.concat(this.checkedItems).map((item) => item.$key).join();
   }
 
   private itemExists(name: string, ignoredItemId?: string) {
@@ -133,9 +177,12 @@ export class ListDetailsComponent implements OnInit {
   private filterListItems() {
     const phrase = this.searchPhrase.toLowerCase();
 
-    this.filteredListItems = this.listItems.filter((item) => {
+    const filteredItems = this.listItems.filter((item) => {
       return (item.name || '').toLowerCase().indexOf(phrase) !== -1;
     });
+
+    this.uncheckedItems = filteredItems.filter((item) => !item.checked);
+    this.checkedItems = filteredItems.filter((item) => item.checked);
     this.canAddSearchedItem = phrase !== '' && !this.itemExists(phrase);
   }
 }

@@ -49,6 +49,10 @@
   padding: 0;
 }
 
+.le-list-items--taps-blocked {
+  pointer-events: none;
+}
+
 .le-list-item {
   &__spacer {
     flex: 1 1 auto;
