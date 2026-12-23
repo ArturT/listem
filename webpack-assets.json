@@ -3,11 +3,11 @@
     "js": "/listem/vendor.efe64b76a979ddcb7997.bundle.js"
   },
   "main": {
-    "js": "/listem/main.0f9c4f3b34900ed85338.bundle.js",
+    "js": "/listem/main.f0903ef1947302eff3af.bundle.js",
     "css": "/listem/main.58e8d5582ed1ffde4fac23395e47b2b6.css"
   },
   "polyfills": {
-    "js": "/listem/polyfills.4a3dccd9b8317a60eee2.bundle.js"
+    "js": "/listem/polyfills.4017ac382beb1c5bc446.bundle.js"
   },
   "": {
     "woff2": [
@@ -25,20 +25,20 @@
       "/listem/robots.txt"
     ],
     "png": [
-      "/listem/assets/icon/android-chrome-512x512.png",
       "/listem/assets/icon/android-chrome-192x192.png",
+      "/listem/assets/icon/android-chrome-512x512.png",
       "/listem/assets/icon/apple-touch-icon.png",
       "/listem/assets/icon/favicon-16x16.png",
-      "/listem/assets/icon/favicon-32x32.png",
       "/listem/assets/icon/mstile-150x150.png",
+      "/listem/assets/icon/favicon-32x32.png",
       "/listem/assets/icon/mstile-144x144.png",
       "/listem/assets/icon/mstile-310x150.png",
       "/listem/assets/icon/mstile-310x310.png",
       "/listem/assets/icon/mstile-70x70.png"
     ],
     "xml": "/listem/assets/icon/browserconfig.xml",
-    "json": "/listem/assets/icon/manifest.json",
     "ico": "/listem/assets/icon/favicon.ico",
+    "json": "/listem/assets/icon/manifest.json",
     "svg": "/listem/assets/icon/safari-pinned-tab.svg"
   }
 }
