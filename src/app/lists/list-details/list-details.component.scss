@@ -7,7 +7,7 @@
 
   &__input {
     box-sizing: border-box;
-    padding-right: 44px;
+    padding-right: 52px;
 
     // Hide the native clear button, it would open the keyboard on mobile
     &::-webkit-search-cancel-button {
@@ -18,7 +18,7 @@
   &__clear-button {
     position: absolute;
     top: 4px;
-    right: 0;
+    right: 8px; // Aligned with the delete buttons of the list items
     color: #757575;
   }
 }
