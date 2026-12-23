@@ -84,5 +84,12 @@
         </ng-template>
       </md-list>
     </md-card>
+
+    <div class="le-search-add" *ngIf="canAddSearchedItem">
+      <button md-raised-button type="button" color="accent" class="le-search-add__button" (click)="addSearchedItem(searchInput)">
+        <md-icon class="le-search-add__icon">add</md-icon>
+        Add "{{ searchPhrase }}"
+      </button>
+    </div>
   </div>
 </main>

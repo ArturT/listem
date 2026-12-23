@@ -24,6 +24,7 @@ export class ListDetailsComponent implements OnInit {
   public filteredListItems = [];
   public searchPhrase = '';
   public searchFocused = false;
+  public canAddSearchedItem = false;
 
   constructor(
     private listDetailsService: ListDetailsService,
@@ -58,6 +59,16 @@ export class ListDetailsComponent implements OnInit {
     this.clearSearch(searchInput);
     // Hides the on-screen keyboard
     searchInput.blur();
+  }
+
+  public addSearchedItem(searchInput: HTMLInputElement) {
+    // Hides the on-screen keyboard. The phrase stays, so that the results show the new item.
+    searchInput.blur();
+
+    if (this.canAddSearchedItem) {
+      this.canAddSearchedItem = false;
+      this.listDetailsService.addListItem(this.listId, this.searchPhrase, null);
+    }
   }
 
   public openAddListItemDialog() {
@@ -125,5 +136,6 @@ export class ListDetailsComponent implements OnInit {
     this.filteredListItems = this.listItems.filter((item) => {
       return (item.name || '').toLowerCase().indexOf(phrase) !== -1;
     });
+    this.canAddSearchedItem = phrase !== '' && !this.itemExists(phrase);
   }
 }

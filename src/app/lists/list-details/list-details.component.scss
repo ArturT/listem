@@ -28,6 +28,23 @@
   text-align: center;
 }
 
+.le-search-add {
+  margin-top: 16px;
+  text-align: center;
+
+  &__button {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 4px 20px 4px 14px;
+    border-radius: 22px;
+  }
+
+  &__icon {
+    margin-right: 4px;
+  }
+}
+
 .le-list-items-card {
   padding: 0;
 }
