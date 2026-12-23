@@ -23,6 +23,7 @@ export class ListDetailsComponent implements OnInit {
   public listItems = [];
   public filteredListItems = [];
   public searchPhrase = '';
+  public searchFocused = false;
 
   constructor(
     private listDetailsService: ListDetailsService,
@@ -41,6 +42,11 @@ export class ListDetailsComponent implements OnInit {
   public searchItems(phrase: string) {
     this.searchPhrase = phrase.trim();
     this.filterListItems();
+  }
+
+  public focusSearch(searchInput: HTMLInputElement) {
+    this.searchFocused = true;
+    this.clearSearch(searchInput);
   }
 
   public clearSearch(searchInput: HTMLInputElement) {
