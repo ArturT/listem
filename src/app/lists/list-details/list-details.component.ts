@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MdCheckboxChange, MdDialog } from '@angular/material';
 import { Subscription } from 'rxjs/Subscription';
@@ -23,6 +23,8 @@ const TAP_BLOCK_DURATION = 300;
   templateUrl: './list-details.component.html'
 })
 export class ListDetailsComponent implements OnInit, OnDestroy {
+  @ViewChild('searchInput') public searchInput: ElementRef;
+
   public listId = this.route.snapshot.params['id'];
   public list = this.listDetailsService.getList(this.listId);
   public loadingListItems = true;
@@ -68,6 +70,13 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
     this.searchPhrase = phrase.trim();
     this.cancelMoveTimer();
     this.filterListItems();
+  }
+
+  public openSearch() {
+    // The search field is at the top of the page, below the fixed toolbar
+    window.scrollTo(0, 0);
+    // Must run directly in the click handler, otherwise iOS does not open the keyboard
+    this.searchInput.nativeElement.focus();
   }
 
   public focusSearch(searchInput: HTMLInputElement) {

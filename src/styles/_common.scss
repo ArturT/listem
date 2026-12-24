@@ -50,6 +50,11 @@ md-dialog-actions {
   right: 34px;
   z-index: 2;
   animation: .3s zoomIn;
+
+  // Placed on the left side of the main button
+  &--secondary {
+    right: 34px + 56px + 16px;
+  }
 }
 
 .le-list-card {
@@ -123,11 +128,15 @@ md-dialog-actions {
 }
 
 @media (min-width: 992px) {
+  main.le-no-cta-button {
+    padding-bottom: 99px;
+  }
+}
+
+// Wide enough for the buttons to fit next to the toolbar content without covering it
+@media (min-width: 1440px) {
   main {
     padding-bottom: 99px;
-    &.le-no-cta-button {
-      padding-bottom: 99px;
-    }
   }
 
   .le-cta-button {

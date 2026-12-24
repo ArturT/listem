@@ -1,6 +1,10 @@
 <le-nav></le-nav>
 
-<button md-fab mdTooltip="Add item" mdTooltipPosition="left" (click)="openAddListItemDialog()" class="le-cta-button">
+<button md-fab *ngIf="listItems.length" type="button" aria-label="Search items" mdTooltip="Search items" mdTooltipPosition="below" (click)="openSearch()" class="le-cta-button le-cta-button--secondary">
+  <md-icon>search</md-icon>
+</button>
+
+<button md-fab mdTooltip="Add item" mdTooltipPosition="below" (click)="openAddListItemDialog()" class="le-cta-button">
   <md-icon>add</md-icon>
 </button>
 
