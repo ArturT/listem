@@ -45,9 +45,9 @@
     <div class="le-letter-index" [class.le-letter-index--active]="activeLetter" *ngIf="letterIndex.length > 1">
       <div class="container le-letter-index__container">
         <!-- Lets the left thumb slide through the letters shown on the right side -->
-        <div class="le-letter-index__strip" aria-hidden="true" (touchstart)="slideLetters($event, letterNav, 'left')" (touchmove)="slideLetters($event, letterNav, 'left')" (touchend)="activeLetter = null" (touchcancel)="activeLetter = null"></div>
+        <div class="le-letter-index__strip" aria-hidden="true" (touchstart)="slideLetters($event, letterNav, 'left')" (touchmove)="slideLetters($event, letterNav, 'left')" (touchend)="releaseLetters()" (touchcancel)="activeLetter = null"></div>
 
-        <nav #letterNav class="le-letter-index__letters" aria-label="Jump to a letter" (touchstart)="slideLetters($event, letterNav, 'right')" (touchmove)="slideLetters($event, letterNav, 'right')" (touchend)="activeLetter = null" (touchcancel)="activeLetter = null">
+        <nav #letterNav class="le-letter-index__letters" aria-label="Jump to a letter" (touchstart)="slideLetters($event, letterNav, 'right')" (touchmove)="slideLetters($event, letterNav, 'right')" (touchend)="releaseLetters()" (touchcancel)="activeLetter = null">
           <button *ngFor="let entry of letterIndex" type="button" class="le-letter-index__letter" [class.le-letter-index__letter--active]="entry.letter === activeLetter" (click)="scrollToItem(entry.itemId)">{{ entry.letter }}</button>
         </nav>
 
@@ -74,7 +74,7 @@
     <md-card class="le-list-items-card" *ngIf="uncheckedItems.length || checkedItems.length">
       <md-list [class.le-list-items--taps-blocked]="tapsBlocked">
         <ng-template ngFor let-item [ngForOf]="uncheckedItems">
-          <div [attr.data-item-id]="item.$key" [class.le-list-item-row--tinted]="tintedItems[item.$key]">
+          <div class="le-list-item-row" [attr.data-item-id]="item.$key" [class.le-list-item-row--tinted]="tintedItems[item.$key]" [class.le-list-item-row--highlighted]="isHighlighted(item)">
             <md-list-item class="le-list-item">
               <md-checkbox disableRipple [checked]="item.checked" (change)="toggleItem($event, item)"><le-highlight [text]="item.name" [phrase]="searchPhrase"></le-highlight></md-checkbox>
 
@@ -98,7 +98,7 @@
         </ng-template>
 
         <ng-template ngFor let-item [ngForOf]="checkedItems">
-          <div [attr.data-item-id]="item.$key" [class.le-list-item-row--tinted]="tintedItems[item.$key]">
+          <div class="le-list-item-row" [attr.data-item-id]="item.$key" [class.le-list-item-row--tinted]="tintedItems[item.$key]" [class.le-list-item-row--highlighted]="isHighlighted(item)">
             <md-list-item class="le-list-item">
               <md-checkbox disableRipple [checked]="item.checked" (change)="toggleItem($event, item)"><le-highlight [text]="item.name" [phrase]="searchPhrase"></le-highlight></md-checkbox>
 

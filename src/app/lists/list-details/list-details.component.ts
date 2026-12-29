@@ -1,4 +1,6 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  Component, ElementRef, NgZone, OnDestroy, OnInit, ViewChild
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MdCheckboxChange, MdDialog } from '@angular/material';
 import { Subscription } from 'rxjs/Subscription';
@@ -18,6 +20,14 @@ const MOVE_DELAY = 1500;
 const TAP_BLOCK_DURATION = 300;
 // Space above the item after a jump, it covers the fixed toolbar and the shadow below it
 const JUMP_OFFSET = 94;
+// On phones and tablets the item stops lower, within reach of the thumb. Part of the screen height.
+const TOUCH_JUMP_POSITION = .45;
+// The same as $touch-screen in the styles
+const TOUCH_SCREEN = '(max-width: 991px)';
+// How long the items of the picked letter stay highlighted after the finger is lifted
+const HIGHLIGHT_DURATION = 1000;
+// How long the list moves to the picked letter
+const GLIDE_DURATION = 300;
 
 @Component({
   selector: 'le-list-details',
@@ -40,6 +50,8 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   public letterIndex: Array<{ letter: string, itemId: string }> = [];
   // The letter under the finger
   public activeLetter: string = null;
+  // The letter with highlighted items, set for a moment after the finger is lifted
+  public highlightedLetter: string = null;
   // The middle of the active letter, inside the letter index
   public previewTop = 0;
   // The side of the screen touched by the finger
@@ -52,11 +64,14 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   private listItemsSubscription: Subscription;
   private moveTimer = null;
   private tapBlockTimer = null;
+  private highlightTimer = null;
+  private glideFrame: number = null;
 
   constructor(
     private listDetailsService: ListDetailsService,
     private route: ActivatedRoute,
     private elementRef: ElementRef,
+    private ngZone: NgZone,
     private mdDialog: MdDialog
   ) { }
 
@@ -77,6 +92,8 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
     this.listItemsSubscription.unsubscribe();
     clearTimeout(this.moveTimer);
     clearTimeout(this.tapBlockTimer);
+    clearTimeout(this.highlightTimer);
+    cancelAnimationFrame(this.glideFrame);
   }
 
   public searchItems(phrase: string) {
@@ -120,14 +137,16 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   }
 
   public scrollToItem(itemId: string) {
-    const row = this.elementRef.nativeElement.querySelector(`[data-item-id="${itemId}"]`);
+    const position = this.itemScrollPosition(itemId, this.jumpOffset());
 
-    if (row) {
-      window.scrollTo(0, window.pageYOffset + row.getBoundingClientRect().top - JUMP_OFFSET);
+    if (position !== null) {
+      cancelAnimationFrame(this.glideFrame);
+      window.scrollTo(0, position);
     }
   }
 
-  // Jumps to the letter under the finger, also while the finger slides over the letters
+  // Picks the letter under the finger. The list stays still until the finger is lifted,
+  // because moving it on every letter was hard to follow.
   public slideLetters(event: TouchEvent, letterNav: HTMLElement, side: 'left' | 'right') {
     // Prevents the page from scrolling with the finger and the click after a tap
     event.preventDefault();
@@ -144,8 +163,30 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
       this.activeLetter = entry.letter;
       this.previewSide = side;
       this.previewTop = letterNav.offsetTop + (position + .5) * letterHeight;
-      this.scrollToItem(entry.itemId);
     }
+  }
+
+  public releaseLetters() {
+    const entry = this.letterIndex.find(({ letter }) => letter === this.activeLetter);
+
+    this.activeLetter = null;
+
+    if (!entry) {
+      return;
+    }
+
+    this.glideToItem(entry.itemId);
+    // The rows are moving, so a tap could hit another item
+    this.blockTaps();
+
+    this.highlightedLetter = entry.letter;
+    clearTimeout(this.highlightTimer);
+    this.highlightTimer = setTimeout(() => this.highlightedLetter = null, HIGHLIGHT_DURATION);
+  }
+
+  public isHighlighted(item) {
+    return this.highlightedLetter !== null
+      && this.indexLetter(item.name) === this.highlightedLetter;
   }
 
   public openAddListItemDialog() {
@@ -188,6 +229,56 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
     this.moveTimer = setTimeout(() => this.moveItems(), MOVE_DELAY);
 
     this.listDetailsService.toggleItem(this.listId, item.$key, event.checked);
+  }
+
+  private jumpOffset() {
+    return window.matchMedia(TOUCH_SCREEN).matches
+      ? Math.max(JUMP_OFFSET, Math.round(window.innerHeight * TOUCH_JUMP_POSITION))
+      : JUMP_OFFSET;
+  }
+
+  // The scroll position of the page with the item placed at the offset from the top of the screen
+  private itemScrollPosition(itemId: string, offset: number): number {
+    const row = this.elementRef.nativeElement.querySelector(`[data-item-id="${itemId}"]`);
+
+    if (!row) {
+      return null;
+    }
+
+    const lastPosition = document.documentElement.scrollHeight - window.innerHeight;
+    const position = window.pageYOffset + row.getBoundingClientRect().top - offset;
+
+    return Math.max(0, Math.min(position, lastPosition));
+  }
+
+  // Moves the list smoothly. The next pick redirects a move that has not ended yet.
+  private glideToItem(itemId: string) {
+    const start = window.pageYOffset;
+    const end = this.itemScrollPosition(itemId, this.jumpOffset());
+
+    cancelAnimationFrame(this.glideFrame);
+
+    if (end === null) {
+      return;
+    }
+
+    let startTime: number = null;
+
+    const step = (time: number) => {
+      startTime = startTime === null ? time : startTime;
+      const progress = Math.min((time - startTime) / GLIDE_DURATION, 1);
+      // Fast at first, then slows down
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      window.scrollTo(0, start + (end - start) * eased);
+
+      if (progress < 1) {
+        this.glideFrame = requestAnimationFrame(step);
+      }
+    };
+
+    // Otherwise Angular would check the whole page for changes on every frame
+    this.ngZone.runOutsideAngular(() => this.glideFrame = requestAnimationFrame(step));
   }
 
   private cancelMoveTimer() {

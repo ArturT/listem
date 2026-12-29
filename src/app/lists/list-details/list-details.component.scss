@@ -166,6 +166,7 @@ $touch-screen: '(max-width: 991px)';
 
 .le-search {
   position: relative;
+  z-index: 0; // Keeps the line below the input from covering the letter index
 
   &__field {
     width: 100%;
@@ -219,9 +220,19 @@ $touch-screen: '(max-width: 991px)';
   pointer-events: none;
 }
 
-// Every other group of items starting with the same letter
-.le-list-item-row--tinted {
-  background-color: #f7f4fc;
+.le-list-item-row {
+  transition: background-color .5s;
+
+  // Every other group of items starting with the same letter
+  &--tinted {
+    background-color: #f7f4fc;
+  }
+
+  // Items of the letter picked with a finger, shown for a moment after it is lifted
+  &--highlighted {
+    background-color: #e2d9f3;
+    transition-duration: .15s;
+  }
 }
 
 .le-list-item {
