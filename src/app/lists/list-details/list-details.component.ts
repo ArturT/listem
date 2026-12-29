@@ -46,7 +46,7 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   public checkedItems = [];
   // Keys of the displayed rows with the tinted background
   public tintedItems: { [itemId: string]: boolean } = {};
-  // The first displayed row of each letter
+  // The first checked row of each letter, or the first unchecked one if none is checked
   public letterIndex: Array<{ letter: string, itemId: string }> = [];
   // The letter under the finger
   public activeLetter: string = null;
@@ -355,8 +355,8 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   private indexLetters() {
     const itemIds: { [letter: string]: string } = {};
 
-    // Unchecked rows are first, so a letter leads to a checked one only if there is no other
-    this.uncheckedItems.concat(this.checkedItems).forEach((item) => {
+    // Checked rows are first, so a letter leads to an unchecked one only if there is no other
+    this.checkedItems.concat(this.uncheckedItems).forEach((item) => {
       const letter = this.indexLetter(item.name);
       itemIds[letter] = itemIds[letter] || item.$key;
     });
