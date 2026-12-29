@@ -24,7 +24,7 @@ const JUMP_OFFSET = 94;
 const TOUCH_JUMP_POSITION = .45;
 // The same as $touch-screen in the styles
 const TOUCH_SCREEN = '(max-width: 991px)';
-// How long the items of the picked letter stay highlighted after the finger is lifted
+// How long the items of the picked letter stay highlighted
 const HIGHLIGHT_DURATION = 1000;
 // How long the list moves to the picked letter
 const GLIDE_DURATION = 300;
@@ -48,7 +48,7 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   public letterIndex: Array<{ letter: string, itemId: string }> = [];
   // The letter under the finger
   public activeLetter: string = null;
-  // The letter with highlighted items, set for a moment after the finger is lifted
+  // The letter with highlighted items, set for a moment after it is picked
   public highlightedLetter: string = null;
   // The middle of the active letter, inside the letter index
   public previewTop = 0;
@@ -134,15 +134,6 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
     }
   }
 
-  public scrollToItem(itemId: string) {
-    const position = this.itemScrollPosition(itemId, this.jumpOffset());
-
-    if (position !== null) {
-      cancelAnimationFrame(this.glideFrame);
-      window.scrollTo(0, position);
-    }
-  }
-
   // Picks the letter under the finger. The list stays still until the finger is lifted,
   // because moving it on every letter was hard to follow.
   public slideLetters(event: TouchEvent, letterNav: HTMLElement, side: 'left' | 'right') {
@@ -169,10 +160,13 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
 
     this.activeLetter = null;
 
-    if (!entry) {
-      return;
+    if (entry) {
+      this.pickLetter(entry);
     }
+  }
 
+  // Moves the list to the letter and highlights its items for a moment
+  public pickLetter(entry: { letter: string, itemId: string }) {
     this.glideToItem(entry.itemId);
     // The rows are moving, so a tap could hit another item
     this.blockTaps();

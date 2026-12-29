@@ -223,7 +223,7 @@ $touch-screen: '(max-width: 991px)';
 .le-list-item-row {
   transition: background-color .5s;
 
-  // Items of the letter picked with a finger, shown for a moment after it is lifted
+  // Items of the picked letter, shown for a moment
   &--highlighted {
     background-color: #e2d9f3;
     transition-duration: .15s;

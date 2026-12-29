@@ -48,7 +48,7 @@
         <div class="le-letter-index__strip" aria-hidden="true" (touchstart)="slideLetters($event, letterNav, 'left')" (touchmove)="slideLetters($event, letterNav, 'left')" (touchend)="releaseLetters()" (touchcancel)="activeLetter = null"></div>
 
         <nav #letterNav class="le-letter-index__letters" aria-label="Jump to a letter" (touchstart)="slideLetters($event, letterNav, 'right')" (touchmove)="slideLetters($event, letterNav, 'right')" (touchend)="releaseLetters()" (touchcancel)="activeLetter = null">
-          <button *ngFor="let entry of letterIndex" type="button" class="le-letter-index__letter" [class.le-letter-index__letter--active]="entry.letter === activeLetter" (click)="scrollToItem(entry.itemId)">{{ entry.letter }}</button>
+          <button *ngFor="let entry of letterIndex" type="button" class="le-letter-index__letter" [class.le-letter-index__letter--active]="entry.letter === activeLetter" (click)="pickLetter(entry)">{{ entry.letter }}</button>
         </nav>
 
         <div class="le-letter-index__preview" [class.le-letter-index__preview--left]="previewSide === 'left'" aria-hidden="true" *ngIf="activeLetter" [style.top.px]="previewTop">{{ activeLetter }}</div>
