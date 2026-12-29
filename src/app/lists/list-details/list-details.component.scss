@@ -106,6 +106,73 @@ $touch-screen: '(max-width: 991px)';
   }
 }
 
+// Large letters in the lower part of the screen, within reach of both thumbs
+.le-letter-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4; // Above the toolbar and the floating buttons
+
+  // The button that opens the panel is hidden there
+  @media (min-width: 992px) {
+    display: none;
+  }
+
+  &__backdrop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, .4);
+    touch-action: none; // Keeps the list from scrolling below the panel
+  }
+
+  &__letters {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    max-height: 80%;
+    overflow-y: auto;
+    padding: 12px 8px 20px;
+    border-radius: 16px 16px 0 0;
+    background-color: #fff;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, .3);
+  }
+
+  &__letter {
+    width: 16.66%;
+    height: 56px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: #673ab7;
+    font-family: inherit;
+    font-size: 24px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+
+    // Fewer rows on phones held sideways
+    @media (min-width: 576px) {
+      width: 10%;
+    }
+
+    &:focus,
+    &:active {
+      outline: none;
+      background-color: #ede7f6;
+    }
+  }
+}
+
 .le-search {
   position: relative;
 

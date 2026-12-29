@@ -55,6 +55,15 @@ md-dialog-actions {
   &--secondary {
     right: 34px + 56px + 16px;
   }
+
+  // Placed on the left side of the search button, only on phones and tablets
+  &--letters {
+    right: 34px + (56px + 16px) * 2;
+
+    @media (min-width: 992px) {
+      display: none !important;
+    }
+  }
 }
 
 .le-list-card {

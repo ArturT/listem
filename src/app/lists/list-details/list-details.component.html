@@ -8,6 +8,16 @@
   <md-icon>add</md-icon>
 </button>
 
+<button md-fab *ngIf="letterIndex.length > 1" type="button" aria-label="Jump to a letter" (click)="letterPanelOpen = true" class="le-cta-button le-cta-button--letters">A–Z</button>
+
+<div class="le-letter-panel" *ngIf="letterPanelOpen && letterIndex.length > 1">
+  <div class="le-letter-panel__backdrop" (click)="closeLetterPanel()"></div>
+
+  <div class="le-letter-panel__letters" role="dialog" aria-label="Jump to a letter">
+    <button *ngFor="let entry of letterIndex" type="button" class="le-letter-panel__letter" (click)="pickLetter(entry.itemId)">{{ entry.letter }}</button>
+  </div>
+</div>
+
 <main class="container le-list-details" [ngSwitch]="listItems.length">
   <div *ngSwitchCase="0">
     <div class="le-loading-content" *ngIf="loadingListItems">
