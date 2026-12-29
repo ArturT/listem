@@ -74,7 +74,7 @@
     <md-card class="le-list-items-card" *ngIf="uncheckedItems.length || checkedItems.length">
       <md-list [class.le-list-items--taps-blocked]="tapsBlocked">
         <ng-template ngFor let-item [ngForOf]="uncheckedItems">
-          <div class="le-list-item-row" [attr.data-item-id]="item.$key" [class.le-list-item-row--tinted]="tintedItems[item.$key]" [class.le-list-item-row--highlighted]="isHighlighted(item)">
+          <div class="le-list-item-row" [attr.data-item-id]="item.$key" [class.le-list-item-row--highlighted]="isHighlighted(item)">
             <md-list-item class="le-list-item">
               <md-checkbox disableRipple [checked]="item.checked" (change)="toggleItem($event, item)"><le-highlight [text]="item.name" [phrase]="searchPhrase"></le-highlight></md-checkbox>
 
@@ -98,7 +98,7 @@
         </ng-template>
 
         <ng-template ngFor let-item [ngForOf]="checkedItems">
-          <div class="le-list-item-row" [attr.data-item-id]="item.$key" [class.le-list-item-row--tinted]="tintedItems[item.$key]" [class.le-list-item-row--highlighted]="isHighlighted(item)">
+          <div class="le-list-item-row" [attr.data-item-id]="item.$key" [class.le-list-item-row--highlighted]="isHighlighted(item)">
             <md-list-item class="le-list-item">
               <md-checkbox disableRipple [checked]="item.checked" (change)="toggleItem($event, item)"><le-highlight [text]="item.name" [phrase]="searchPhrase"></le-highlight></md-checkbox>
 

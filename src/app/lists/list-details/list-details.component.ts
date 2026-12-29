@@ -44,8 +44,6 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   // The displayed rows. They can be older than listItems while the rows are held in place.
   public uncheckedItems = [];
   public checkedItems = [];
-  // Keys of the displayed rows with the tinted background
-  public tintedItems: { [itemId: string]: boolean } = {};
   // The first checked row of each letter, or the first unchecked one if none is checked
   public letterIndex: Array<{ letter: string, itemId: string }> = [];
   // The letter under the finger
@@ -334,24 +332,6 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
     return nameA < nameB ? -1 : 1;
   }
 
-  // Switches the background each time the first letter changes
-  private tintItems() {
-    let tinted = false;
-    let previousLetter = null;
-
-    this.tintedItems = {};
-    this.uncheckedItems.concat(this.checkedItems).forEach((item) => {
-      const letter = this.normalizeName(item.name).charAt(0);
-
-      if (previousLetter !== null && letter !== previousLetter) {
-        tinted = !tinted;
-      }
-
-      this.tintedItems[item.$key] = tinted;
-      previousLetter = letter;
-    });
-  }
-
   private indexLetters() {
     const itemIds: { [letter: string]: string } = {};
 
@@ -383,7 +363,6 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
 
     this.uncheckedItems = filteredItems.filter((item) => !item.checked);
     this.checkedItems = filteredItems.filter((item) => item.checked);
-    this.tintItems();
     this.indexLetters();
     this.canAddSearchedItem = phrase !== '' && !this.itemExists(phrase);
   }

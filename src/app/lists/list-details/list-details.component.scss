@@ -223,11 +223,6 @@ $touch-screen: '(max-width: 991px)';
 .le-list-item-row {
   transition: background-color .5s;
 
-  // Every other group of items starting with the same letter
-  &--tinted {
-    background-color: #f7f4fc;
-  }
-
   // Items of the letter picked with a finger, shown for a moment after it is lifted
   &--highlighted {
     background-color: #e2d9f3;
