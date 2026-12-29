@@ -16,6 +16,8 @@ import { ListDetailsService } from './list-details.service';
 const MOVE_DELAY = 1500;
 // How long taps on the rows are ignored after the rows have moved
 const TAP_BLOCK_DURATION = 300;
+// Space above the item after a jump, it covers the fixed toolbar and the shadow below it
+const JUMP_OFFSET = 94;
 
 @Component({
   selector: 'le-list-details',
@@ -34,6 +36,12 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   public checkedItems = [];
   // Keys of the displayed rows with the tinted background
   public tintedItems: { [itemId: string]: boolean } = {};
+  // The first displayed row of each letter
+  public letterIndex: Array<{ letter: string, itemId: string }> = [];
+  // The letter under the finger
+  public activeLetter: string = null;
+  // The middle of the active letter, inside the letter index
+  public previewTop = 0;
   public tapsBlocked = false;
   public searchPhrase = '';
   public searchFocused = false;
@@ -46,6 +54,7 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   constructor(
     private listDetailsService: ListDetailsService,
     private route: ActivatedRoute,
+    private elementRef: ElementRef,
     private mdDialog: MdDialog
   ) { }
 
@@ -105,6 +114,34 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
       this.canAddSearchedItem = false;
       this.cancelMoveTimer();
       this.listDetailsService.addListItem(this.listId, this.searchPhrase, null);
+    }
+  }
+
+  public scrollToItem(itemId: string) {
+    const row = this.elementRef.nativeElement.querySelector(`[data-item-id="${itemId}"]`);
+
+    if (row) {
+      window.scrollTo(0, window.pageYOffset + row.getBoundingClientRect().top - JUMP_OFFSET);
+    }
+  }
+
+  // Jumps to the letter under the finger, also while the finger slides over the letters
+  public slideLetters(event: TouchEvent, letterNav: HTMLElement) {
+    // Prevents the page from scrolling with the finger and the click after a tap
+    event.preventDefault();
+
+    const { top, height } = letterNav.getBoundingClientRect();
+    const lastPosition = this.letterIndex.length - 1;
+    const letterHeight = height / (lastPosition + 1);
+    const touchedPosition = Math.floor((event.touches[0].clientY - top) / letterHeight);
+    // The finger can slide above the first letter or below the last one
+    const position = Math.max(0, Math.min(touchedPosition, lastPosition));
+    const entry = this.letterIndex[position];
+
+    if (entry && entry.letter !== this.activeLetter) {
+      this.activeLetter = entry.letter;
+      this.previewTop = letterNav.offsetTop + (position + .5) * letterHeight;
+      this.scrollToItem(entry.itemId);
     }
   }
 
@@ -221,6 +258,28 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
+  private indexLetters() {
+    const itemIds: { [letter: string]: string } = {};
+
+    // Unchecked rows are first, so a letter leads to a checked one only if there is no other
+    this.uncheckedItems.concat(this.checkedItems).forEach((item) => {
+      const letter = this.indexLetter(item.name);
+      itemIds[letter] = itemIds[letter] || item.$key;
+    });
+
+    // The # sign sorts before the letters, like the digits do on the list
+    this.letterIndex = Object.keys(itemIds).sort()
+      .map((letter) => ({ letter, itemId: itemIds[letter] }));
+  }
+
+  // Names that do not start with a letter share the # sign
+  private indexLetter(name: string) {
+    const lowerCase = this.normalizeName(name).charAt(0);
+    const upperCase = lowerCase.toUpperCase();
+
+    return lowerCase === upperCase ? '#' : upperCase;
+  }
+
   private filterListItems() {
     const phrase = this.searchPhrase.toLowerCase();
 
@@ -231,6 +290,7 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
     this.uncheckedItems = filteredItems.filter((item) => !item.checked);
     this.checkedItems = filteredItems.filter((item) => item.checked);
     this.tintItems();
+    this.indexLetters();
     this.canAddSearchedItem = phrase !== '' && !this.itemExists(phrase);
   }
 }

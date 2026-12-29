@@ -8,7 +8,7 @@
   <md-icon>add</md-icon>
 </button>
 
-<main class="container" [ngSwitch]="listItems.length">
+<main class="container le-list-details" [ngSwitch]="listItems.length">
   <div *ngSwitchCase="0">
     <div class="le-loading-content" *ngIf="loadingListItems">
       <div class="le-spinner le-spinner--purple">
@@ -25,6 +25,14 @@
   </div>
 
   <div *ngSwitchDefault>
+    <div class="le-letter-index" [class.le-letter-index--active]="activeLetter" *ngIf="letterIndex.length > 1">
+      <nav #letterNav class="le-letter-index__letters" aria-label="Jump to a letter" (touchstart)="slideLetters($event, letterNav)" (touchmove)="slideLetters($event, letterNav)" (touchend)="activeLetter = null" (touchcancel)="activeLetter = null">
+        <button *ngFor="let entry of letterIndex" type="button" class="le-letter-index__letter" [class.le-letter-index__letter--active]="entry.letter === activeLetter" (click)="scrollToItem(entry.itemId)">{{ entry.letter }}</button>
+      </nav>
+
+      <div class="le-letter-index__preview" aria-hidden="true" *ngIf="activeLetter" [style.top.px]="previewTop">{{ activeLetter }}</div>
+    </div>
+
     <h1>{{ (list | async)?.name }}</h1>
 
     <div class="le-search">
@@ -44,7 +52,7 @@
     <md-card class="le-list-items-card" *ngIf="uncheckedItems.length || checkedItems.length">
       <md-list [class.le-list-items--taps-blocked]="tapsBlocked">
         <ng-template ngFor let-item [ngForOf]="uncheckedItems">
-          <div [class.le-list-item-row--tinted]="tintedItems[item.$key]">
+          <div [attr.data-item-id]="item.$key" [class.le-list-item-row--tinted]="tintedItems[item.$key]">
             <md-list-item class="le-list-item">
               <md-checkbox disableRipple [checked]="item.checked" (change)="toggleItem($event, item)"><le-highlight [text]="item.name" [phrase]="searchPhrase"></le-highlight></md-checkbox>
 
@@ -66,7 +74,7 @@
         </ng-template>
 
         <ng-template ngFor let-item [ngForOf]="checkedItems">
-          <div [class.le-list-item-row--tinted]="tintedItems[item.$key]">
+          <div [attr.data-item-id]="item.$key" [class.le-list-item-row--tinted]="tintedItems[item.$key]">
             <md-list-item class="le-list-item">
               <md-checkbox disableRipple [checked]="item.checked" (change)="toggleItem($event, item)"><le-highlight [text]="item.name" [phrase]="searchPhrase"></le-highlight></md-checkbox>
 

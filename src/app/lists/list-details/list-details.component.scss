@@ -1,3 +1,111 @@
+// Phones and tablets get a wider letter index, which is easier to hit with a finger
+$touch-screen: '(max-width: 991px)';
+
+// Makes room for the letter index, wider screens have enough space next to the container
+.le-list-details {
+  @media #{$touch-screen} {
+    padding-left: 42px;
+  }
+}
+
+// No left position, so that it stays next to the list on every screen width
+.le-letter-index {
+  position: fixed;
+  top: 84px; // Below the toolbar
+  bottom: 20px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 28px;
+  margin-left: -29px;
+  pointer-events: none;
+
+  @media #{$touch-screen} {
+    width: 40px;
+    margin-left: -41px;
+  }
+
+  // Shows the preview above the toolbar
+  &--active {
+    z-index: 3;
+  }
+
+  &__letters {
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+
+    // Also covers the empty left edge of the rows, but stays 8px away from the checkboxes
+    @media #{$touch-screen} {
+      width: 49px;
+    }
+  }
+
+  // The letters shrink when they do not fit on the screen
+  &__letter {
+    flex: 0 1 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: none;
+    color: #673ab7;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+
+    @media #{$touch-screen} {
+      width: 40px;
+      font-size: 15px;
+    }
+
+    // Keeps the letters from overlapping on low screens
+    @media #{$touch-screen} and (max-height: 540px) {
+      font-size: 12px;
+    }
+
+    @media #{$touch-screen} and (max-height: 420px) {
+      font-size: 9px;
+    }
+
+    &:hover,
+    &:focus,
+    &--active {
+      outline: none;
+      background-color: #ede7f6;
+    }
+  }
+
+  // Large letter next to the finger, which covers the letter below it
+  &__preview {
+    position: absolute;
+    left: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-top: -36px;
+    border-radius: 50%;
+    background-color: #673ab7;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .3);
+    color: #fff;
+    font-size: 36px;
+    font-weight: 500;
+    line-height: 1;
+  }
+}
+
 .le-search {
   position: relative;
 
