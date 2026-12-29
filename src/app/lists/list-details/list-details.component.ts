@@ -1,6 +1,4 @@
-import {
-  Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild
-} from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MdCheckboxChange, MdDialog } from '@angular/material';
 import { Subscription } from 'rxjs/Subscription';
@@ -46,7 +44,6 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   public previewTop = 0;
   // The side of the screen touched by the finger
   public previewSide: 'left' | 'right' = 'right';
-  public letterPanelOpen = false;
   public tapsBlocked = false;
   public searchPhrase = '';
   public searchFocused = false;
@@ -128,16 +125,6 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
     if (row) {
       window.scrollTo(0, window.pageYOffset + row.getBoundingClientRect().top - JUMP_OFFSET);
     }
-  }
-
-  public pickLetter(itemId: string) {
-    this.closeLetterPanel();
-    this.scrollToItem(itemId);
-  }
-
-  @HostListener('document:keydown.escape')
-  public closeLetterPanel() {
-    this.letterPanelOpen = false;
   }
 
   // Jumps to the letter under the finger, also while the finger slides over the letters
