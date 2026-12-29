@@ -18,6 +18,23 @@
   </div>
 </div>
 
+<!-- Replaces the edit and delete buttons of a row on phones and tablets -->
+<ng-template #itemMenu let-item>
+  <button type="button" aria-label="Item options" class="le-list-item__menu-button" [mdMenuTriggerFor]="menu">
+    <md-icon>more_vert</md-icon>
+  </button>
+  <md-menu #menu="mdMenu">
+    <button md-menu-item (click)="openEditListItemDialog(item.$key, item.name, item.description)">
+      <md-icon>create</md-icon>
+      <span>Edit</span>
+    </button>
+    <button md-menu-item (click)="openDeleteListItemDialog(item.$key, item.name)">
+      <md-icon>delete</md-icon>
+      <span>Delete</span>
+    </button>
+  </md-menu>
+</ng-template>
+
 <main class="container le-list-details" [ngSwitch]="listItems.length">
   <div *ngSwitchCase="0">
     <div class="le-loading-content" *ngIf="loadingListItems">
@@ -36,11 +53,16 @@
 
   <div *ngSwitchDefault>
     <div class="le-letter-index" [class.le-letter-index--active]="activeLetter" *ngIf="letterIndex.length > 1">
-      <nav #letterNav class="le-letter-index__letters" aria-label="Jump to a letter" (touchstart)="slideLetters($event, letterNav)" (touchmove)="slideLetters($event, letterNav)" (touchend)="activeLetter = null" (touchcancel)="activeLetter = null">
-        <button *ngFor="let entry of letterIndex" type="button" class="le-letter-index__letter" [class.le-letter-index__letter--active]="entry.letter === activeLetter" (click)="scrollToItem(entry.itemId)">{{ entry.letter }}</button>
-      </nav>
+      <div class="container le-letter-index__container">
+        <!-- Lets the left thumb slide through the letters shown on the right side -->
+        <div class="le-letter-index__strip" aria-hidden="true" (touchstart)="slideLetters($event, letterNav, 'left')" (touchmove)="slideLetters($event, letterNav, 'left')" (touchend)="activeLetter = null" (touchcancel)="activeLetter = null"></div>
 
-      <div class="le-letter-index__preview" aria-hidden="true" *ngIf="activeLetter" [style.top.px]="previewTop">{{ activeLetter }}</div>
+        <nav #letterNav class="le-letter-index__letters" aria-label="Jump to a letter" (touchstart)="slideLetters($event, letterNav, 'right')" (touchmove)="slideLetters($event, letterNav, 'right')" (touchend)="activeLetter = null" (touchcancel)="activeLetter = null">
+          <button *ngFor="let entry of letterIndex" type="button" class="le-letter-index__letter" [class.le-letter-index__letter--active]="entry.letter === activeLetter" (click)="scrollToItem(entry.itemId)">{{ entry.letter }}</button>
+        </nav>
+
+        <div class="le-letter-index__preview" [class.le-letter-index__preview--left]="previewSide === 'left'" aria-hidden="true" *ngIf="activeLetter" [style.top.px]="previewTop">{{ activeLetter }}</div>
+      </div>
     </div>
 
     <h1>{{ (list | async)?.name }}</h1>
@@ -75,6 +97,8 @@
               <button class="le-list-item__delete-button" (click)="openDeleteListItemDialog(item.$key, item.name)">
                 <md-icon class="le-list-item__delete">close</md-icon>
               </button>
+
+              <ng-container *ngTemplateOutlet="itemMenu; context: { $implicit: item }"></ng-container>
             </md-list-item>
 
             <p class="le-list-item__desc" *ngIf="item.description">{{ item.description }}</p>
@@ -97,6 +121,8 @@
               <button class="le-list-item__delete-button" (click)="openDeleteListItemDialog(item.$key, item.name)">
                 <md-icon class="le-list-item__delete">close</md-icon>
               </button>
+
+              <ng-container *ngTemplateOutlet="itemMenu; context: { $implicit: item }"></ng-container>
             </md-list-item>
 
             <p class="le-list-item__desc" *ngIf="item.description">{{ item.description }}</p>

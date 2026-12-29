@@ -44,6 +44,8 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   public activeLetter: string = null;
   // The middle of the active letter, inside the letter index
   public previewTop = 0;
+  // The side of the screen touched by the finger
+  public previewSide: 'left' | 'right' = 'right';
   public letterPanelOpen = false;
   public tapsBlocked = false;
   public searchPhrase = '';
@@ -139,7 +141,7 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   }
 
   // Jumps to the letter under the finger, also while the finger slides over the letters
-  public slideLetters(event: TouchEvent, letterNav: HTMLElement) {
+  public slideLetters(event: TouchEvent, letterNav: HTMLElement, side: 'left' | 'right') {
     // Prevents the page from scrolling with the finger and the click after a tap
     event.preventDefault();
 
@@ -153,6 +155,7 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
 
     if (entry && entry.letter !== this.activeLetter) {
       this.activeLetter = entry.letter;
+      this.previewSide = side;
       this.previewTop = letterNav.offsetTop + (position + .5) * letterHeight;
       this.scrollToItem(entry.itemId);
     }

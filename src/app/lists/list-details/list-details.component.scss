@@ -1,47 +1,100 @@
-// Phones and tablets get a wider letter index, which is easier to hit with a finger
+// Phones and tablets get touch controls: wide areas for sliding through the letters
+// and a menu instead of the small buttons in the rows
 $touch-screen: '(max-width: 991px)';
 
-// Makes room for the letter index, wider screens have enough space next to the container
+// Makes room for the letters on the right side and for the strip on the left side,
+// wider screens have enough space next to the container
 .le-list-details {
   @media #{$touch-screen} {
-    padding-left: 42px;
+    padding-right: 42px;
+    padding-left: 24px;
   }
 }
 
-// No left position, so that it stays next to the list on every screen width
 .le-letter-index {
   position: fixed;
   top: 84px; // Below the toolbar
-  bottom: 20px;
+  right: 0;
+  bottom: 100px; // Above the floating buttons
+  left: 0;
   z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  width: 28px;
-  margin-left: -29px;
   pointer-events: none;
 
-  @media #{$touch-screen} {
-    width: 40px;
-    margin-left: -41px;
+  // The floating buttons are at the top there
+  @media (min-width: 1440px) {
+    top: 100px;
+    bottom: 20px;
   }
 
-  // Shows the preview above the toolbar
+  // Too low for readable letters, the panel with large letters is used instead
+  @media #{$touch-screen} and (max-height: 420px) {
+    display: none;
+  }
+
+  // Shows the preview above the toolbar and the floating buttons
   &--active {
     z-index: 3;
+  }
+
+  // Has the width of the page content, so that the letters stay next to the list
+  &__container {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    min-height: 0;
+    padding: 0;
+
+    @media (max-width: 575px) {
+      width: 100%;
+    }
+  }
+
+  &__strip {
+    display: none;
+
+    // Ends 8px before the checkboxes
+    @media #{$touch-screen} {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      display: block;
+      width: 32px;
+      pointer-events: auto;
+      touch-action: none;
+    }
+
+    // Faint line that shows where to slide
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 10px;
+      width: 4px;
+      border-radius: 2px;
+      background-color: #d1c4e9;
+    }
   }
 
   &__letters {
     display: flex;
     flex-direction: column;
-    max-height: 100%;
+    align-items: flex-end;
+    width: 28px;
+    margin-right: -14px;
     pointer-events: auto;
     touch-action: none;
     user-select: none;
 
-    // Also covers the empty left edge of the rows, but stays 8px away from the checkboxes
+    // Also covers the empty right edge of the rows, but stays 8px away from the menu buttons
     @media #{$touch-screen} {
       width: 49px;
+      margin-right: 1px;
     }
   }
 
@@ -70,11 +123,11 @@ $touch-screen: '(max-width: 991px)';
     }
 
     // Keeps the letters from overlapping on low screens
-    @media #{$touch-screen} and (max-height: 540px) {
+    @media #{$touch-screen} and (max-height: 600px) {
       font-size: 12px;
     }
 
-    @media #{$touch-screen} and (max-height: 420px) {
+    @media #{$touch-screen} and (max-height: 500px) {
       font-size: 9px;
     }
 
@@ -89,7 +142,7 @@ $touch-screen: '(max-width: 991px)';
   // Large letter next to the finger, which covers the letter below it
   &__preview {
     position: absolute;
-    left: 76px;
+    right: 76px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -103,6 +156,11 @@ $touch-screen: '(max-width: 991px)';
     font-size: 36px;
     font-weight: 500;
     line-height: 1;
+
+    &--left {
+      right: auto;
+      left: 76px;
+    }
   }
 }
 
@@ -236,6 +294,34 @@ $touch-screen: '(max-width: 991px)';
 .le-list-item {
   &__spacer {
     flex: 1 1 auto;
+  }
+
+  &__menu-button {
+    display: none;
+    width: 32px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: #757575;
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+      color: #000;
+    }
+
+    @media #{$touch-screen} {
+      display: block;
+      flex-shrink: 0;
+    }
+  }
+
+  &__edit-button,
+  &__delete-button {
+    @media #{$touch-screen} {
+      display: none;
+    }
   }
 
   &__edit-button {
