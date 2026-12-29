@@ -32,6 +32,8 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   // The displayed rows. They can be older than listItems while the rows are held in place.
   public uncheckedItems = [];
   public checkedItems = [];
+  // Keys of the displayed rows with the tinted background
+  public tintedItems: { [itemId: string]: boolean } = {};
   public tapsBlocked = false;
   public searchPhrase = '';
   public searchFocused = false;
@@ -176,10 +178,46 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
   }
 
   private itemExists(name: string, ignoredItemId?: string) {
-    const normalize = (value: string) => (value || '').trim().toLowerCase();
+    const normalizedName = this.normalizeName(name);
 
     return this.listItems.some((item) => {
-      return item.$key !== ignoredItemId && normalize(item.name) === normalize(name);
+      return item.$key !== ignoredItemId && this.normalizeName(item.name) === normalizedName;
+    });
+  }
+
+  private normalizeName(name: string) {
+    return (name || '').trim().toLowerCase();
+  }
+
+  // Firebase sorts uppercase letters before lowercase ones, which would split the letter groups.
+  // Plain comparison instead of localeCompare, because it never mixes different first letters.
+  private compareItems(itemA, itemB) {
+    const nameA = this.normalizeName(itemA.name);
+    const nameB = this.normalizeName(itemB.name);
+
+    if (nameA === nameB) {
+      // Keeps the order of equal names stable
+      return itemA.$key < itemB.$key ? -1 : 1;
+    }
+
+    return nameA < nameB ? -1 : 1;
+  }
+
+  // Switches the background each time the first letter changes
+  private tintItems() {
+    let tinted = false;
+    let previousLetter = null;
+
+    this.tintedItems = {};
+    this.uncheckedItems.concat(this.checkedItems).forEach((item) => {
+      const letter = this.normalizeName(item.name).charAt(0);
+
+      if (previousLetter !== null && letter !== previousLetter) {
+        tinted = !tinted;
+      }
+
+      this.tintedItems[item.$key] = tinted;
+      previousLetter = letter;
     });
   }
 
@@ -188,10 +226,11 @@ export class ListDetailsComponent implements OnInit, OnDestroy {
 
     const filteredItems = this.listItems.filter((item) => {
       return (item.name || '').toLowerCase().indexOf(phrase) !== -1;
-    });
+    }).sort((itemA, itemB) => this.compareItems(itemA, itemB));
 
     this.uncheckedItems = filteredItems.filter((item) => !item.checked);
     this.checkedItems = filteredItems.filter((item) => item.checked);
+    this.tintItems();
     this.canAddSearchedItem = phrase !== '' && !this.itemExists(phrase);
   }
 }

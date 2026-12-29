@@ -53,6 +53,11 @@
   pointer-events: none;
 }
 
+// Every other group of items starting with the same letter
+.le-list-item-row--tinted {
+  background-color: #f7f4fc;
+}
+
 .le-list-item {
   &__spacer {
     flex: 1 1 auto;
